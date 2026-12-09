@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pendataan UMKM | Kabupaten Tanah Bumbu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    .field label{display:block;font-size:.82rem;font-weight:600;color:#334155;margin-bottom:.4rem}
+    .field input,.field select,.field textarea{width:100%;border:1px solid #cbd5e1;border-radius:.65rem;padding:.68rem .8rem;background:#fff;color:#0f172a;outline:none}
+    .field input:focus,.field select:focus,.field textarea:focus{border-color:#0d9488;box-shadow:0 0 0 3px #0d948822}
+    .field textarea{min-height:90px;resize:vertical}
+    .section-title{font-size:1rem;font-weight:700;color:#0f766e;padding-bottom:.65rem;border-bottom:1px solid #ccfbf1;margin-bottom:1rem}
+    .tab-active{background:#0f766e;color:white}
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+<header class="bg-gradient-to-r from-teal-800 to-emerald-700 text-white">
+  <div class="max-w-7xl mx-auto px-5 py-7">
+    <div class="text-sm text-teal-100">PEMERINTAH KABUPATEN TANAH BUMBU</div>
+    <h1 class="text-2xl md:text-3xl font-bold mt-1">Pendataan Usaha Mikro, Kecil, dan Menengah</h1>
+    <p class="text-teal-100 mt-2">Sistem pendataan pelaku usaha dan profil UMKM</p>
+  </div>
+</header>
+<main class="max-w-7xl mx-auto px-4 py-6">
+  <div class="flex flex-wrap gap-2 mb-5">
+    <button id="tabForm" class="tab-active rounded-lg px-5 py-2.5 font-semibold" onclick="showTab('form')">＋ Input Data UMKM</button>
+    <button id="tabList" class="rounded-lg bg-white px-5 py-2.5 font-semibold text-slate-700" onclick="showTab('list')">☷ Daftar UMKM <span id="countBadge" class="ml-1 rounded-full bg-teal-100 text-teal-800 px-2 py-0.5 text-xs">0</span></button>
+  </div>
+
+  <section id="formView" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-7">
+    <div class="flex flex-wrap items-start justify-between gap-3 mb-6">
+      <div><h2 class="text-xl font-bold">Formulir Pendataan UMKM</h2><p class="text-sm text-slate-500 mt-1">Lengkapi data sesuai dokumen dan kondisi sebenarnya. Kolom bertanda * wajib diisi.</p></div>
+      <span class="text-xs rounded-full bg-amber-50 text-amber-800 px-3 py-1.5">Data tersimpan di browser ini</span>
+    </div>
+    <form id="umkmForm" class="space-y-7">
+      <div><h3 class="section-title">A. Identitas Pelaku Usaha</h3><div id="identityFields" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div></div>
+      <div><h3 class="section-title">B. Identitas dan Profil Usaha</h3><div id="businessFields" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div></div>
+      <div><h3 class="section-title">C. Legalitas dan Perizinan Usaha</h3><div id="legalFields" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div></div>
+      <div><h3 class="section-title">D. Kondisi dan Kapasitas Usaha</h3><div id="capacityFields" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div></div>
+      <div><h3 class="section-title">E. Dukungan dan Pengembangan Usaha</h3><div id="supportFields" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4"></div></div>
+      <div class="flex flex-wrap gap-3 border-t pt-5">
+        <button type="submit" class="rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold px-6 py-3">Simpan Data</button>
+        <button type="reset" class="rounded-lg border border-slate-300 hover:bg-slate-50 px-6 py-3">Kosongkan Form</button>
+        <span id="formMessage" class="self-center text-sm" role="status"></span>
+      </div>
+    </form>
+  </section>
+
+  <section id="listView" class="hidden bg-white rounded-2xl shadow-sm border border-slate-200 p-5 md:p-7">
+    <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
+      <div><h2 class="text-xl font-bold">Daftar Data UMKM</h2><p class="text-sm text-slate-500 mt-1">Data lokal yang tersimpan pada browser/perangkat ini.</p></div>
+      <button onclick="exportCsv()" class="rounded-lg bg-slate-800 hover:bg-slate-900 text-white px-4 py-2.5 text-sm font-semibold">Ekspor CSV</button>
+    </div>
+    <div class="mb-4"><input id="searchInput" type="search" placeholder="Cari nama pelaku usaha, nama usaha, desa, atau kecamatan..." class="w-full md:max-w-xl rounded-lg border border-slate-300 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-teal-600"></div>
+    <div class="overflow-x-auto border rounded-xl">
+      <table class="min-w-full text-sm">
+        <thead class="bg-slate-50 text-slate-600"><tr>
+          <th class="text-left p-3">No.</th><th class="text-left p-3">Nama Pelaku Usaha</th><th class="text-left p-3">Nama Usaha</th><th class="text-left p-3">Produk</th><th class="text-left p-3">Desa</th><th class="text-left p-3">Kecamatan</th><th class="text-left p-3">Telepon</th><th class="text-left p-3">Aksi</th>
+        </tr></thead><tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <p id="emptyState" class="hidden text-center text-slate-500 py-10">Belum ada data UMKM yang tersimpan.</p>
+    <div class="mt-5 rounded-xl bg-blue-50 border border-blue-100 p-4 text-sm text-blue-900">
+      <b>Sinkronisasi Google Spreadsheet</b>
+      <p class="mt-1">Setelah URL Web App Apps Script dipasang pada konfigurasi aplikasi, setiap data baru dapat dikirim ke spreadsheet. Data pada tabel ini tetap tersimpan secara lokal.</p>
+      <button id="syncAllBtn" onclick="syncAll()" class="mt-3 rounded-lg bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 font-semibold">Kirim data lokal ke Spreadsheet</button>
+      <span id="syncMessage" class="ml-2"></span>
+    </div>
+  </section>
+  <footer class="text-center text-xs text-slate-500 py-7">Pendataan UMKM • Kabupaten Tanah Bumbu</footer>
+</main>
+
+<!-- iframe target untuk pengiriman formulir ke Google Apps Script -->
+<iframe name="googleSink" id="googleSink" class="hidden"></iframe>
+
+<script>
+/*
+  KONFIGURASI:
+  Isi URL Web App hasil deployment Google Apps Script pada konstanta WEB_APP_URL.
+  Spreadsheet harus dibagikan hanya kepada akun administrator.
+*/
+const WEB_APP_URL = ""; // contoh: https://script.google.com/macros/s/...../exec
+const STORAGE_KEY = "tanah_bumbu_umkm_v1";
+
+const fields = [
+ {group:"identity",id:"namaPelaku",label:"1. Nama Pelaku Usaha Mikro",required:true},
+ {group:"identity",id:"ttl",label:"2. Tempat, Tanggal Lahir",placeholder:"Contoh: Batulicin, 17-08-1985"},
+ {group:"identity",id:"nik",label:"3. Nomor Induk Kependudukan (NIK)",maxlength:16,inputmode:"numeric"},
+ {group:"identity",id:"pekerjaan",label:"4. Pekerjaan (Sesuai KTP)"},
+ {group:"identity",id:"alamatKtp",label:"5. Alamat Jalan/RT/RW (Sesuai KTP)",type:"textarea"},
+ {group:"identity",id:"koordinat",label:"6. Titik Koordinat",placeholder:"Latitude, Longitude"},
+ {group:"identity",id:"gender",label:"7. Jenis Kelamin",type:"select",options:["Laki-laki","Perempuan"]},
+ {group:"identity",id:"agama",label:"8. Agama",type:"select",options:["Islam","Kristen","Katolik","Hindu","Buddha","Konghucu","Lainnya"]},
+ {group:"identity",id:"pendidikan",label:"9. Pendidikan Terakhir",type:"select",options:["Tidak/Belum Sekolah","SD/Sederajat","SMP/Sederajat","SMA/SMK/Sederajat","Diploma","S1","S2","S3"]},
+ {group:"identity",id:"telepon",label:"10. Nomor Telepon/HP",inputmode:"tel"},
+ {group:"identity",id:"email",label:"11. E-mail",type:"email"},
+ {group:"identity",id:"npwp",label:"12. NPWP"},
+ {group:"identity",id:"bpjsKes",label:"13. BPJS Kesehatan",type:"select",options:["Memiliki","Tidak Memiliki","Tidak Menjawab"]},
+ {group:"identity",id:"bpjsTk",label:"14. BPJS Ketenagakerjaan",type:"select",options:["Memiliki","Tidak Memiliki","Tidak Menjawab"]},
+
+ {group:"business",id:"namaUsaha",label:"15. Nama Usaha/Merek Dagang",required:true},
+ {group:"business",id:"produk",label:"16. Jenis Produk yang Dihasilkan",type:"textarea"},
+ {group:"business",id:"kemasan",label:"17. Jenis Kemasan"},
+ {group:"business",id:"alamatUsaha",label:"18. Alamat Usaha",type:"textarea"},
+ {group:"business",id:"desa",label:"19. Desa/Kelurahan"},
+ {group:"business",id:"kecamatan",label:"20. Kecamatan"},
+ {group:"business",id:"kodePos",label:"21. Kode Pos",inputmode:"numeric"},
+ {group:"business",id:"mulaiUsaha",label:"22. Tanggal Mulai Berusaha",type:"date"},
+
+ {group:"legal",id:"legalitas",label:"23. Legalitas Usaha",type:"select",options:["Belum Memiliki","NIB","IUMK","Lainnya"]},
+ {group:"legal",id:"nib",label:"24. Nomor Induk Berusaha (NIB)"},
+ {group:"legal",id:"pirt",label:"25. Nomor PIRT"},
+ {group:"legal",id:"halal",label:"26. Nomor Sertifikat Halal"},
+ {group:"legal",id:"haki",label:"27. Nomor Sertifikat HAKI"},
+ {group:"legal",id:"bpom",label:"28. Nomor Sertifikat BPOM"},
+
+ {group:"capacity",id:"modal",label:"29. Modal Usaha Per Bulan (Rp)",type:"number"},
+ {group:"capacity",id:"aset",label:"30. Aset Usaha (Rp)",type:"number"},
+ {group:"capacity",id:"omzet",label:"31. Omzet Usaha Per Bulan (Rp)",type:"number"},
+ {group:"capacity",id:"tenagaKerja",label:"32. Jumlah Tenaga Kerja",type:"number"},
+ {group:"capacity",id:"kapasitas",label:"33. Kapasitas Produksi Per Bulan",placeholder:"Contoh: 500 bungkus"},
+ {group:"capacity",id:"rumah",label:"34. Kepemilikan Rumah",type:"select",options:["Milik Sendiri","Sewa/Kontrak","Menumpang","Lainnya"]},
+ {group:"capacity",id:"tempatProduksi",label:"35. Tempat Produksi",type:"select",options:["Rumah sendiri","Tempat khusus produksi","Sewa","Lainnya"]},
+ {group:"capacity",id:"air",label:"36. Sumber Air yang Digunakan"},
+ {group:"capacity",id:"bahanBakar",label:"37. Bahan Bakar untuk Produksi"},
+
+ {group:"support",id:"pemasaran",label:"38. Pemasaran Digital",type:"select",options:["Belum","Media Sosial","Marketplace","Website","Lainnya"]},
+ {group:"support",id:"keuangan",label:"39. Laporan Keuangan",type:"select",options:["Ada","Belum Ada","Sederhana/Tidak Rutin"]},
+ {group:"support",id:"bantuan",label:"40. Bantuan Modal",type:"select",options:["Pernah","Belum Pernah"]},
+ {group:"support",id:"pameran",label:"41. Pameran yang Pernah Diikuti",type:"textarea"},
+ {group:"support",id:"masalah",label:"42. Permasalahan yang Dihadapi dalam Pengembangan Usaha",type:"textarea"},
+ {group:"support",id:"foto",label:"43. Foto Produk",type:"file"}
+];
+
+function renderFields(){
+  for(const f of fields){
+    const wrap=document.createElement("div"); wrap.className="field";
+    const label=document.createElement("label"); label.htmlFor=f.id; label.textContent=f.label+(f.required?" *":""); wrap.appendChild(label);
+    let el;
+    if(f.type==="select"){
+      el=document.createElement("select"); el.innerHTML='<option value="">-- Pilih --</option>'+f.options.map(x=>`<option>${x}</option>`).join("");
+    }else if(f.type==="textarea"){el=document.createElement("textarea");}
+    else {el=document.createElement("input"); el.type=f.type||"text"; if(f.type==="file")el.accept="image/*";}
+    el.id=f.id; el.name=f.id;
+    if(f.required)el.required=true;
+    if(f.maxlength)el.maxLength=f.maxlength;
+    if(f.inputmode)el.inputMode=f.inputmode;
+    if(f.placeholder)el.placeholder=f.placeholder;
+    if(f.type==="number"){el.min="0";el.step="any";}
+    if(f.type==="file")el.addEventListener("change",compressPhoto);
+    wrap.appendChild(el);
+    if(f.id==="foto"){const hint=document.createElement("p");hint.className="text-xs text-slate-500 mt-1";hint.textContent="Foto akan diperkecil otomatis agar lebih hemat ruang penyimpanan.";wrap.appendChild(hint);}
+    document.getElementById(f.group+"Fields").appendChild(wrap);
+  }
+}
+let photoData="";
+function compressPhoto(e){
+  const file=e.target.files?.[0]; if(!file){photoData="";return;}
+  if(!file.type.startsWith("image/")){alert("Pilih berkas gambar.");e.target.value="";return;}
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const max=900, scale=Math.min(1,max/Math.max(img.width,img.height));
+      const c=document.createElement("canvas");c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      photoData=c.toDataURL("image/jpeg",0.72);
+    }; img.src=reader.result;
+  }; reader.readAsDataURL(file);
+}
+function getRows(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")}catch{return []}}
+function setRows(rows){localStorage.setItem(STORAGE_KEY,JSON.stringify(rows));updateCount();renderTable();}
+function updateCount(){document.getElementById("countBadge").textContent=getRows().length}
+function showTab(tab){
+  document.getElementById("formView").classList.toggle("hidden",tab!=="form");
+  document.getElementById("listView").classList.toggle("hidden",tab!=="list");
+  document.getElementById("tabForm").className=tab==="form"?"tab-active rounded-lg px-5 py-2.5 font-semibold":"rounded-lg bg-white px-5 py-2.5 font-semibold text-slate-700";
+  document.getElementById("tabList").className=tab==="list"?"tab-active rounded-lg px-5 py-2.5 font-semibold":"rounded-lg bg-white px-5 py-2.5 font-semibold text-slate-700";
+  if(tab==="list")renderTable();
+}
+function collectForm(){
+  const data={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),createdAt:new Date().toISOString()};
+  fields.forEach(f=>{if(f.type!=="file")data[f.id]=document.getElementById(f.id).value.trim()});
+  data.foto=photoData;
+  return data;
+}
+document.getElementById("umkmForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const data=collectForm();
+  try{
+    const rows=getRows(); rows.unshift(data); setRows(rows);
+    document.getElementById("formMessage").textContent="Data berhasil disimpan pada browser.";
+    document.getElementById("formMessage").className="self-center text-sm text-teal-700";
+    if(WEB_APP_URL)sendToSheet(data);
+    e.target.reset();photoData="";
+  }catch(err){
+    document.getElementById("formMessage").textContent="Penyimpanan gagal. Ruang Local Storage mungkin penuh.";
+    document.getElementById("formMessage").className="self-center text-sm text-red-700";
+  }
+});
+function renderTable(){
+  const q=(document.getElementById("searchInput").value||"").toLowerCase();
+  const rows=getRows().filter(r=>[r.namaPelaku,r.namaUsaha,r.produk,r.desa,r.kecamatan,r.telepon].join(" ").toLowerCase().includes(q));
+  const body=document.getElementById("tableBody");body.innerHTML="";
+  rows.forEach((r,i)=>{
+    const tr=document.createElement("tr");tr.className="border-t hover:bg-slate-50";
+    const vals=[i+1,r.namaPelaku,r.namaUsaha,r.produk,r.desa,r.kecamatan,r.telepon];
+    vals.forEach(v=>{const td=document.createElement("td");td.className="p-3 align-top";td.textContent=v||"-";tr.appendChild(td)});
+    const td=document.createElement("td");td.className="p-3";
+    const btn=document.createElement("button");btn.textContent="Hapus";btn.className="text-red-700 hover:underline font-semibold";
+    btn.onclick=()=>deleteRow(r.id);td.appendChild(btn);tr.appendChild(td);body.appendChild(tr);
+  });
+  document.getElementById("emptyState").classList.toggle("hidden",rows.length>0);
+}
+function deleteRow(id){if(!confirm("Hapus data UMKM ini dari browser?"))return;setRows(getRows().filter(r=>r.id!==id))}
+document.getElementById("searchInput").addEventListener("input",renderTable);
+function exportCsv(){
+  const rows=getRows();if(!rows.length){alert("Belum ada data untuk diekspor.");return}
+  const cols=fields.filter(f=>f.type!=="file").map(f=>f.id);
+  const esc=v=>'"'+String(v??"").replaceAll('"','""')+'"';
+  const csv=[cols.map(esc).join(","),...rows.map(r=>cols.map(k=>esc(r[k])).join(","))].join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download="data_umkm_tanah_bumbu.csv";a.click();URL.revokeObjectURL(a.href);
+}
+// Kirim melalui form POST tersembunyi. Apps Script hanya menyediakan fungsi tulis,
+// tidak menyediakan endpoint untuk membaca isi spreadsheet.
+function sendToSheet(data){
+  const form=document.createElement("form");form.method="POST";form.action=WEB_APP_URL;form.target="googleSink";form.style.display="none";
+  const input=document.createElement("input");input.name="payload";input.value=JSON.stringify(data);form.appendChild(input);
+  document.body.appendChild(form);form.submit();form.remove();
+}
+function syncAll(){
+  if(!WEB_APP_URL){document.getElementById("syncMessage").textContent="URL Apps Script belum diatur pada file HTML.";return}
+  const rows=getRows();if(!rows.length){document.getElementById("syncMessage").textContent="Belum ada data lokal.";return}
+  if(!confirm(`Kirim ${rows.length} data ke Google Spreadsheet? Data yang sudah pernah dikirim dapat terkirim kembali.`))return;
+  rows.slice().reverse().forEach((r,i)=>setTimeout(()=>sendToSheet(r),i*350));
+  document.getElementById("syncMessage").textContent="Permintaan pengiriman dikirim. Periksa spreadsheet administrator untuk memastikan data masuk.";
+}
+renderFields();updateCount();renderTable();
+</script>
+</body>
+</html>
